@@ -294,6 +294,25 @@ describe("getUserKeyErrors", () => {
       "Key must not contain whitespace",
     ]);
   });
+  it("does not block keys the server already accepted", () => {
+    const saved = anchorUserKeys([{ key: "user.legacy", value: "1" }]);
+    expect(getUserKeyErrors(saved)).toEqual([undefined]);
+  });
+
+  it("validates a saved key once it is renamed", () => {
+    const [saved] = anchorUserKeys([{ key: "owner", value: "1" }]);
+    expect(getUserKeyErrors([{ ...saved, key: "two words" }])).toEqual([
+      "Key must not contain whitespace",
+    ]);
+  });
+
+  it("still flags a new key that duplicates a saved one", () => {
+    const saved = anchorUserKeys([{ key: "owner", value: "1" }]);
+    expect(getUserKeyErrors([...saved, { key: "owner", value: "2" }])).toEqual([
+      undefined,
+      "This key already exists",
+    ]);
+  });
 });
 
 describe("userKeysValidation", () => {
@@ -303,6 +322,11 @@ describe("userKeysValidation", () => {
 
   it("accepts a row that formik stripped down to its value", () => {
     expect(userKeysValidation.isValidSync([{ value: "alice" }])).toBe(true);
+  });
+
+  it("accepts an instance whose saved keys break the ui rules", () => {
+    const saved = anchorUserKeys([{ key: "two words", value: "1" }]);
+    expect(userKeysValidation.isValidSync(saved)).toBe(true);
   });
 
   it("rejects a row with a duplicate key", () => {

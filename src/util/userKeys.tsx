@@ -36,7 +36,11 @@ export const parseUserKeys = (item: LxdProfile | LxdInstance): UserKey[] => {
 };
 
 export const anchorUserKeys = (userKeys: UserKey[]): UserKey[] => {
-  return userKeys.map((userKey) => ({ ...userKey, sortKey: userKey.key }));
+  return userKeys.map((userKey) => ({
+    ...userKey,
+    sortKey: userKey.key,
+    savedKey: userKey.key,
+  }));
 };
 
 export interface InheritedUserKey {
@@ -164,7 +168,12 @@ export const getUserKeyErrors = (
     if (hasBlankUserKeyName(userKey)) {
       return undefined;
     }
-    const error = getUserKeyNameError(userKey.key, seenKeys);
+    // the server accepted saved keys, so a stricter ui rule must not block saving
+    const isSaved =
+      userKey.key === userKey.savedKey && !seenKeys.includes(userKey.key);
+    const error = isSaved
+      ? undefined
+      : getUserKeyNameError(userKey.key, seenKeys);
     seenKeys.push(userKey.key);
     return error;
   });
@@ -174,6 +183,7 @@ const normalizeUserKeys = (userKeys: unknown): UserKey[] => {
   return ((userKeys ?? []) as Partial<UserKey>[]).map((userKey) => ({
     key: userKey.key ?? "",
     value: userKey.value ?? "",
+    savedKey: userKey.savedKey,
   }));
 };
 

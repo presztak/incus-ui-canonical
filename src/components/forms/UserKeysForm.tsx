@@ -56,7 +56,7 @@ const UserKeysForm: FC<Props> = ({ formik, disabledReason }) => {
     setUserKeys(
       userKeys
         .slice(0, position)
-        .concat({ key, value, sortKey: key })
+        .concat({ key, value, sortKey: key, savedKey: key })
         .concat(userKeys.slice(position)),
     );
     focusField(`user-key-value-${position}`);

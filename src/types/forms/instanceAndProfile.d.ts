@@ -121,6 +121,7 @@ export interface UserKey {
   key: string; // the config key without the `user.` prefix
   value: string;
   sortKey?: string;
+  savedKey?: string; // the key name as already accepted by the server
 }
 
 export interface UserKeysFormValues {
